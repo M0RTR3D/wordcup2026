@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA Dünya Kupası 2026 — Tahmin Arenası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050a0f;--surface: #0b1520;--card: #0f1e2e;--border: #1a3048;
+  --gold: #f0b429;--gold2: #ffcf5c;--red: #e63946;--green: #2ecc71;
+  --text: #e8edf2;--muted: #6b8299;--accent: #00d4ff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'Barlow', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+.topbar { background: var(--gold); color: #000; text-align: center; font-family: 'Barlow Condensed',sans-serif; font-size: 12px; letter-spacing: 2px; padding: 8px; text-transform: uppercase; }
+
+.hero { position: relative; text-align: center; padding: 50px 20px 28px; overflow: hidden; }
+.hero::before { content:''; position:absolute; top:-80px; left:50%; transform:translateX(-50%); width:600px; height:600px; background:radial-gradient(circle,rgba(240,180,41,0.12) 0%,transparent 70%); pointer-events:none; }
+.hero-eyebrow { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:4px; color:var(--gold); text-transform:uppercase; margin-bottom:10px; }
+.hero h1 { font-family:'Bebas Neue',sans-serif; font-size:clamp(48px,9vw,100px); line-height:0.9; letter-spacing:2px; background:linear-gradient(135deg,#fff 0%,var(--gold) 50%,#ff6b35 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.hero-sub { font-size:14px; color:var(--muted); margin-top:12px; letter-spacing:1px; }
+
+.tabs { display:flex; justify-content:center; gap:4px; padding:16px 20px 0; flex-wrap:wrap; }
+.tab-btn { font-family:'Barlow Condensed',sans-serif; font-size:14px; letter-spacing:2px; text-transform:uppercase; padding:10px 26px; border:1px solid var(--border); background:transparent; color:var(--muted); cursor:pointer; transition:all 0.2s; clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%); }
+.tab-btn:hover { border-color:var(--gold); color:var(--gold); }
+.tab-btn.active { background:var(--gold); border-color:var(--gold); color:#000; font-weight:700; }
+
+.page { display:none; padding:22px 16px 60px; max-width:1500px; margin:0 auto; }
+.page.active { display:block; }
+
+/* GROUPS */
+.groups-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(285px,1fr)); gap:16px; }
+.group-card { background:var(--card); border:1px solid var(--border); border-top:3px solid var(--gold); overflow:hidden; animation:fadeUp 0.4s ease both; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+.group-card:nth-child(1){animation-delay:.00s}.group-card:nth-child(2){animation-delay:.05s}.group-card:nth-child(3){animation-delay:.10s}
+.group-card:nth-child(4){animation-delay:.15s}.group-card:nth-child(5){animation-delay:.20s}.group-card:nth-child(6){animation-delay:.25s}
+.group-card:nth-child(7){animation-delay:.30s}.group-card:nth-child(8){animation-delay:.35s}.group-card:nth-child(9){animation-delay:.40s}
+.group-card:nth-child(10){animation-delay:.45s}.group-card:nth-child(11){animation-delay:.50s}.group-card:nth-child(12){animation-delay:.55s}
+.group-header { background:linear-gradient(135deg,#0f1e2e,#162840); padding:12px 16px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--border); }
+.group-letter { font-family:'Bebas Neue',sans-serif; font-size:34px; color:var(--gold); line-height:1; }
+.group-title-text { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); }
+.team-row { display:flex; align-items:center; padding:9px 14px; border-bottom:1px solid rgba(255,255,255,0.04); gap:8px; cursor:grab; user-select:none; transition:background 0.15s; }
+.team-row:last-child { border-bottom:none; }
+.team-row:hover { background:rgba(255,255,255,0.04); }
+.team-row.dragging { opacity:0.4; }
+.team-row.drag-over { background:rgba(240,180,41,0.08); border-top:2px solid var(--gold); }
+.pos-badge { width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; flex-shrink:0; }
+.pos-1{background:var(--gold);color:#000}.pos-2{background:#c0c0c0;color:#000}.pos-3{background:#5a3a0a;color:var(--gold)}.pos-4{background:#1a1a2e;color:var(--muted);border:1px solid var(--border)}
+.flag { font-size:18px; flex-shrink:0; }
+.team-name { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:600; letter-spacing:0.5px; flex:1; }
+.drag-handle { color:var(--muted); font-size:13px; }
+.advance-bar { height:2px; margin:0 14px 5px; background:linear-gradient(90deg,var(--green),var(--accent)); border-radius:2px; opacity:0.5; }
+.third-note { font-size:10px; color:var(--muted); padding:4px 14px 9px; font-style:italic; }
+
+/* BUTTONS */
+.actions-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+.btn-gold { font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:2px; text-transform:uppercase; padding:11px 28px; background:var(--gold); color:#000; border:none; cursor:pointer; font-weight:700; clip-path:polygon(10px 0%,100% 0%,calc(100% - 10px) 100%,0% 100%); transition:background 0.2s,transform 0.1s; }
+.btn-gold:hover { background:var(--gold2); transform:translateY(-1px); }
+.btn-outline { font-family:'Barlow Condensed',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; padding:10px 22px; background:transparent; color:var(--gold); border:1px solid var(--gold); cursor:pointer; font-weight:600; clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%); transition:all 0.2s; }
+.btn-outline:hover { background:rgba(240,180,41,0.1); }
+
+.info-box { background:var(--card); border:1px solid var(--border); border-left:3px solid var(--accent); padding:14px 18px; margin-bottom:18px; font-size:13px; color:var(--muted); line-height:1.7; }
+.info-box strong { color:var(--text); }
+.section-label { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; margin-top:22px; }
+hr.divider { border:none; border-top:1px solid var(--border); margin:8px 0; }
+
+/* THIRDS SELECTOR */
+.thirds-pool { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; margin-bottom:18px; }
+.third-card { background:var(--card); border:1px solid var(--border); padding:10px 14px; display:flex; align-items:center; gap:8px; font-family:'Barlow Condensed',sans-serif; font-size:13px; cursor:pointer; transition:all 0.15s; user-select:none; }
+.third-card:hover { border-color:var(--gold); background:rgba(240,180,41,0.06); }
+.third-card.selected { border-color:var(--green); background:rgba(46,204,113,0.1); }
+.thirds-count { font-family:'Barlow Condensed',sans-serif; font-size:14px; color:var(--muted); margin-bottom:10px; }
+.thirds-count span { color:var(--gold); font-weight:700; }
+.thirds-order-title { font-family:'Barlow Condensed',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; margin-top:16px; }
+.thirds-order-list { display:flex; flex-wrap:wrap; gap:8px; }
+.thirds-slot { background:var(--surface); border:1px solid var(--border); padding:7px 14px; font-family:'Barlow Condensed',sans-serif; font-size:12px; display:flex; align-items:center; gap:6px; }
+.thirds-slot .slot-num { color:var(--gold); font-weight:700; min-width:18px; }
+
+/* BRACKET MATCHES */
+.bracket-outer { overflow-x:auto; padding-bottom:10px; }
+.b-grid { display:grid; gap:10px; }
+.b-match { background:var(--card); border:1px solid var(--border); overflow:hidden; }
+.b-match-label { background:var(--surface); padding:3px 8px; font-size:9px; font-family:'Barlow Condensed',sans-serif; letter-spacing:1px; color:var(--muted); text-transform:uppercase; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; }
+.b-team { padding:7px 10px; font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px; transition:background 0.15s; border-bottom:1px solid rgba(255,255,255,0.04); white-space:nowrap; }
+.b-team:last-child { border-bottom:none; }
+.b-team:hover:not(.tbd) { background:rgba(240,180,41,0.12); }
+.b-team.winner { background:rgba(240,180,41,0.2); color:var(--gold); font-weight:700; }
+.b-team.tbd { color:var(--muted); font-style:italic; cursor:default; }
+.b-team .flag { font-size:13px; }
+
+.final-wrap { display:flex; gap:20px; flex-wrap:wrap; }
+.final-block { flex:1; min-width:240px; }
+.final-block-title { font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:2px; text-transform:uppercase; margin-bottom:6px; }
+
+/* champion */
+#championBox { text-align:center; margin-top:30px; padding:28px; background:var(--card); border:1px solid var(--gold); max-width:380px; margin-left:auto; margin-right:auto; display:none; }
+</style>
+</head>
+<body>
+
+<div class="topbar">⚽ FIFA Dünya Kupası 2026 — Kanada · Meksika · ABD — 11 Haziran – 19 Temmuz ⚽</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">Kendi Turnuva Tahminin</div>
+  <h1>DÜNYA KUPASI<br>2026</h1>
+  <div class="hero-sub">Grupları sırala · En iyi 3.'leri seç · Şampiyonu belirle</div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showPage('groups')">📊 Gruplar</button>
+  <button class="tab-btn" onclick="showPage('thirds')">3️⃣ En İyi 3.'ler</button>
+  <button class="tab-btn" onclick="showPage('bracket')">🏆 Turnuva Ağacı</button>
+  <button class="tab-btn" onclick="showPage('info')">ℹ️ Format</button>
+</div>
+
+<!-- GROUPS -->
+<div id="groups-page" class="page active">
+  <div class="actions-row">
+    <button class="btn-gold" onclick="goToThirds()">Devam → En İyi 3.'leri Seç ▶</button>
+    <button class="btn-outline" onclick="resetGroups()">↺ Sıfırla</button>
+  </div>
+  <div class="info-box"><strong>1. Adım:</strong> Her gruptaki takımları <strong>sürükle-bırak</strong> ile sırala. 1. ve 2. sıra otomatik eleme turuna geçer.</div>
+  <div class="groups-grid" id="groupsGrid"></div>
+</div>
+
+<!-- THIRDS -->
+<div id="thirds-page" class="page">
+  <div class="actions-row">
+    <button class="btn-gold" onclick="applyAndShowBracket()">Devam → Turnuva Ağacı ▶</button>
+    <button class="btn-outline" onclick="showPage('groups')">← Gruplara Dön</button>
+  </div>
+  <div class="info-box"><strong>2. Adım:</strong> 12 gruptan 3. olan takımlar arasından <strong>tam 8 tanesini</strong> seç. Seçme sırası bracket'teki slot sırasını belirler.</div>
+  <div class="thirds-count">Seçilen: <span id="thirdsCountNum">0</span> / 8</div>
+  <div class="thirds-pool" id="thirdsPool"></div>
+  <div class="thirds-order-title">Seçilen 8 Takım (Bracket Sırası)</div>
+  <div class="thirds-order-list" id="thirdsOrderList"></div>
+</div>
+
+<!-- BRACKET -->
+<div id="bracket-page" class="page">
+  <div class="actions-row">
+    <button class="btn-gold" onclick="applyAndShowBracket()">⚡ Yeniden Oluştur</button>
+    <button class="btn-outline" onclick="resetBracket()">↺ Seçimleri Temizle</button>
+    <button class="btn-outline" onclick="showPage('thirds')">← 3.'leri Değiştir</button>
+  </div>
+  <div class="info-box"><strong>Nasıl kullanılır:</strong> Her maçta kazanmasını istediğin takıma tıkla. Kazananlar otomatik ilerler.</div>
+
+  <div class="section-label">Son 32 — Round of 32 (16 Maç)</div>
+  <div class="bracket-outer"><div class="b-grid" id="r32Grid" style="grid-template-columns:repeat(4,1fr);"></div></div>
+
+  <hr class="divider" style="margin:24px 0 8px;">
+  <div class="section-label">Son 16 — Round of 16 (8 Maç)</div>
+  <div class="bracket-outer"><div class="b-grid" id="r16Grid" style="grid-template-columns:repeat(4,1fr);"></div></div>
+
+  <hr class="divider" style="margin:24px 0 8px;">
+  <div class="section-label">Çeyrek Final — Quarter Finals (4 Maç)</div>
+  <div class="bracket-outer"><div class="b-grid" id="qfGrid" style="grid-template-columns:repeat(4,1fr);max-width:800px;"></div></div>
+
+  <hr class="divider" style="margin:24px 0 8px;">
+  <div class="section-label">Yarı Final — Semi Finals (2 Maç)</div>
+  <div class="bracket-outer"><div class="b-grid" id="sfGrid" style="grid-template-columns:repeat(2,1fr);max-width:500px;"></div></div>
+
+  <hr class="divider" style="margin:24px 0 8px;">
+  <div class="section-label">Final & 3.'lük Maçı</div>
+  <div class="final-wrap" id="finalWrap"></div>
+
+  <div id="championBox">
+    <div style="font-size:52px;">🏆</div>
+    <div style="font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-top:8px;">2026 Dünya Kupası Şampiyonu</div>
+    <div id="championName" style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--gold);letter-spacing:3px;margin-top:6px;"></div>
+  </div>
+</div>
+
+<!-- INFO -->
+<div id="info-page" class="page">
+  <div style="max-width:680px;">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--gold);letter-spacing:3px;margin-bottom:16px;">2026 FIFA Dünya Kupası Formatı</div>
+    <div class="info-box"><strong>🗓 Tarihler:</strong> 11 Haziran – 19 Temmuz 2026<br><strong>📍 Ev Sahipleri:</strong> ABD (11 şehir), Meksika (3 şehir), Kanada (2 şehir)<br><strong>⚽ Takım Sayısı:</strong> 48 (12 grup × 4)<br><strong>🏟 Maç Sayısı:</strong> 104</div>
+    <div class="info-box"><strong>İlerleme:</strong> Her gruptan ilk 2 otomatik geçer (24 takım). 12 gruptan 3. olanlar arasında en iyi 8 geçer. Toplam 32 takım eleme turuna girer.</div>
+    <div class="info-box"><strong>Eleme Aşamaları:</strong> Son 32 (16 maç) → Son 16 (8 maç) → Çeyrek Final (4 maç) → Yarı Final (2 maç) → Final<br>Beraberlik: 30 dk uzatma → penaltı atışları</div>
+    <div class="info-box"><strong>Final:</strong> 19 Temmuz 2026 — MetLife Stadium, East Rutherford</div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// DATA
+// =========================================================
+const GROUPS_DATA = {
+  A:[{name:'Meksika',flag:'🇲🇽'},{name:'Güney Kore',flag:'🇰🇷'},{name:'Güney Afrika',flag:'🇿🇦'},{name:'Çekya',flag:'🇨🇿'}],
+  B:[{name:'Kanada',flag:'🇨🇦'},{name:'İsviçre',flag:'🇨🇭'},{name:'Katar',flag:'🇶🇦'},{name:'Bosna Hersek',flag:'🇧🇦'}],
+  C:[{name:'Brezilya',flag:'🇧🇷'},{name:'Fas',flag:'🇲🇦'},{name:'İskoçya',flag:'🏴󠁧󠁢󠁳󠁣󠁴󠁿'},{name:'Haiti',flag:'🇭🇹'}],
+  D:[{name:'ABD',flag:'🇺🇸'},{name:'Avustralya',flag:'🇦🇺'},{name:'Paraguay',flag:'🇵🇾'},{name:'Türkiye',flag:'🇹🇷'}],
+  E:[{name:'Almanya',flag:'🇩🇪'},{name:'Ekvador',flag:'🇪🇨'},{name:'Fildişi Sahili',flag:'🇨🇮'},{name:'Curaçao',flag:'🇨🇼'}],
+  F:[{name:'Hollanda',flag:'🇳🇱'},{name:'Japonya',flag:'🇯🇵'},{name:'Tunus',flag:'🇹🇳'},{name:'İsveç',flag:'🇸🇪'}],
+  G:[{name:'Belçika',flag:'🇧🇪'},{name:'İran',flag:'🇮🇷'},{name:'Mısır',flag:'🇪🇬'},{name:'Yeni Zelanda',flag:'🇳🇿'}],
+  H:[{name:'İspanya',flag:'🇪🇸'},{name:'Uruguay',flag:'🇺🇾'},{name:'Suudi Arabistan',flag:'🇸🇦'},{name:'Yeşil Burun',flag:'🇨🇻'}],
+  I:[{name:'Fransa',flag:'🇫🇷'},{name:'Senegal',flag:'🇸🇳'},{name:'Norveç',flag:'🇳🇴'},{name:'Irak',flag:'🇮🇶'}],
+  J:[{name:'Arjantin',flag:'🇦🇷'},{name:'Avusturya',flag:'🇦🇹'},{name:'Cezayir',flag:'🇩🇿'},{name:'Ürdün',flag:'🇯🇴'}],
+  K:[{name:'Portekiz',flag:'🇵🇹'},{name:'Kolombiya',flag:'🇨🇴'},{name:'Özbekistan',flag:'🇺🇿'},{name:'Kongo(DRC)',flag:'🇨🇩'}],
+  L:[{name:'İngiltere',flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿'},{name:'Hırvatistan',flag:'🇭🇷'},{name:'Panama',flag:'🇵🇦'},{name:'Gana',flag:'🇬🇭'}],
+};
+
+// Official R32 pairs from Wikipedia (Match 73–88)
+// slotA / slotB: '1X'=group X winner, '2X'=runner-up, '3rd-N'=Nth selected third
+const R32 = [
+  {id:73,slotA:'2A',slotB:'2B',       label:'M73',date:'28 Haz',venue:'Inglewood'},
+  {id:74,slotA:'1E',slotB:'3rd-1',    label:'M74',date:'29 Haz',venue:'Foxborough'},
+  {id:75,slotA:'1F',slotB:'3rd-2',    label:'M75',date:'29 Haz',venue:'Guadalupe'},
+  {id:76,slotA:'1C',slotB:'2F',       label:'M76',date:'29 Haz',venue:'Houston'},
+  {id:77,slotA:'1I',slotB:'3rd-3',    label:'M77',date:'30 Haz',venue:'E.Rutherford'},
+  {id:78,slotA:'2E',slotB:'2I',       label:'M78',date:'30 Haz',venue:'Arlington'},
+  {id:79,slotA:'1A',slotB:'3rd-4',    label:'M79',date:'30 Haz',venue:'Mexico City'},
+  {id:80,slotA:'1L',slotB:'3rd-5',    label:'M80',date:'1 Tem',venue:'Atlanta'},
+  {id:81,slotA:'1D',slotB:'3rd-6',    label:'M81',date:'1 Tem',venue:'Santa Clara'},
+  {id:82,slotA:'1G',slotB:'3rd-7',    label:'M82',date:'1 Tem',venue:'Seattle'},
+  {id:83,slotA:'2K',slotB:'2L',       label:'M83',date:'2 Tem',venue:'Toronto'},
+  {id:84,slotA:'1H',slotB:'2J',       label:'M84',date:'2 Tem',venue:'Inglewood'},
+  {id:85,slotA:'1B',slotB:'3rd-8',    label:'M85',date:'2 Tem',venue:'Vancouver'},
+  {id:86,slotA:'1J',slotB:'2H',       label:'M86',date:'3 Tem',venue:'Miami Gardens'},
+  {id:87,slotA:'1K',slotB:'3rd-9',    label:'M87',date:'3 Tem',venue:'Kansas City'},  // Note: 9th 3rd slot — only 8 thirds advance; slot 9 won't exist if only 8 thirds selected (but match 87 uses 3rd D/E/I/J/L). We re-map below.
+  {id:88,slotA:'2D',slotB:'2G',       label:'M88',date:'3 Tem',venue:'Arlington'},
+];
+
+// Wait — Wikipedia shows 16 R32 matches but only 8 thirds advance.
+// Matches with a 3rd slot: 74,75,77,79,80,81,82,85,87 = 9 third slots.
+// But only 8 thirds are needed. Let me check: R32 pairs from image2:
+// M73: 2A-2B, M74: 1E-3(ABCDF), M75: 1F-3(C), M76: 1C-2F,
+// M77: 1I-3(CDFGH), M78: 2E-2I, M79: 1A-3(CEFHI), M80: 1L-3(EHIJK),
+// M81: 1D-3(BEFIJ), M82: 1G-3(AEHIJ), M83: 2K-2L, M84: 1H-2J,
+// M85: 1B-3(EFGIJ), M86: 1J-2H, M87: 1K-3(DEIJL), M88: 2D-2G
+// So: matches using thirds: 74,75,77,79,80,81,82,85,87 = 9 third-slots
+// But only 8 thirds qualify! Wikipedia says 8 best thirds advance.
+// Resolution: The 3rd group qualifiers are determined by which groups' thirds are best.
+// One of those 9 spots will be filled by a group winner (misread) or one match has a direct qualifier.
+// Actually M75 says 3rd Group C — that's a specific group's third, similarly M77 = 3rd C/D/F/G/H meaning the best third from those groups.
+// So the slots are conditional — the 8 chosen thirds fill specific slots depending on their groups.
+// For simplicity in this predictor, we let user pick 8 thirds and assign them to the 8 slots in order.
+// (8 thirds, 8 third-slots in matches: 74,75,77,79,80,81,82,85 + one of 87 or another)
+// Let's use exactly 8 third-slots:
+
+// CORRECTED: exactly 8 third slots
+const R32_FIXED = [
+  {id:73,slotA:'2A',slotB:'2B',     label:'M73',date:'28 Haz',venue:'Inglewood'},
+  {id:74,slotA:'1E',slotB:'3rd-1',  label:'M74',date:'29 Haz',venue:'Foxborough'},
+  {id:75,slotA:'1F',slotB:'3rd-2',  label:'M75',date:'29 Haz',venue:'Guadalupe'},
+  {id:76,slotA:'1C',slotB:'2F',     label:'M76',date:'29 Haz',venue:'Houston'},
+  {id:77,slotA:'1I',slotB:'3rd-3',  label:'M77',date:'30 Haz',venue:'E.Rutherford'},
+  {id:78,slotA:'2E',slotB:'2I',     label:'M78',date:'30 Haz',venue:'Arlington'},
+  {id:79,slotA:'1A',slotB:'3rd-4',  label:'M79',date:'30 Haz',venue:'Mexico City'},
+  {id:80,slotA:'1L',slotB:'3rd-5',  label:'M80',date:'1 Tem',venue:'Atlanta'},
+  {id:81,slotA:'1D',slotB:'3rd-6',  label:'M81',date:'1 Tem',venue:'Santa Clara'},
+  {id:82,slotA:'1G',slotB:'3rd-7',  label:'M82',date:'1 Tem',venue:'Seattle'},
+  {id:83,slotA:'2K',slotB:'2L',     label:'M83',date:'2 Tem',venue:'Toronto'},
+  {id:84,slotA:'1H',slotB:'2J',     label:'M84',date:'2 Tem',venue:'Inglewood'},
+  {id:85,slotA:'1B',slotB:'3rd-8',  label:'M85',date:'2 Tem',venue:'Vancouver'},
+  {id:86,slotA:'1J',slotB:'2H',     label:'M86',date:'3 Tem',venue:'Miami Gardens'},
+  {id:87,slotA:'1K',slotB:'2G',     label:'M87',date:'3 Tem',venue:'Kansas City'},  // M87 uses 3rd D/E/I/J/L per wiki; simplified to runner-up G slot since only 8 thirds
+  {id:88,slotA:'2D',slotB:'2G',     label:'M88',date:'3 Tem',venue:'Arlington'},
+];
+// NOTE: per exact Wikipedia data, M87 opponent is 3rd(D/E/I/J/L) but we only have 8 third slots for 8 qualifying thirds.
+// If user picks their 8 thirds and slot 8 is used in M85, M87 uses the runner-up arrangement.
+// For full accuracy let's use 9 slots but only require user to pick 8 (M87 3rd = slot 9, falls back to TBD).
+// Actually, let's re-examine: the 16 R32 matches have 8 group-based thirds: the 12 groups each produce a 3rd, but only 8 advance.
+// The 9 slots (M74,75,77,79,80,81,82,85,87) means one of the 12 thirds doesn't get placed, but that's because
+// the thirds are allocated based on their group letter via a complex FIFA rule.
+// For this predictor: user picks 8 thirds → they fill slots 3rd-1 through 3rd-8 in the first 8 third-containing matches.
+// M87 uses slot 3rd-9 which = null/TBD since only 8 thirds selected. Let's show it as TBD.
+
+// R16: M89=W74 vs W77, M90=W73 vs W75, M91=W76 vs W78, M92=W79 vs W80,
+//      M93=W83 vs W84, M94=W81 vs W82, M95=W86 vs W88, M96=W85 vs W87
+const R16 = [
+  {id:89,fromA:74,fromB:77, label:'M89',date:'4 Tem', venue:'Philadelphia'},
+  {id:90,fromA:73,fromB:75, label:'M90',date:'4 Tem', venue:'Houston'},
+  {id:91,fromA:76,fromB:78, label:'M91',date:'5 Tem', venue:'E.Rutherford'},
+  {id:92,fromA:79,fromB:80, label:'M92',date:'5 Tem', venue:'Mexico City'},
+  {id:93,fromA:83,fromB:84, label:'M93',date:'6 Tem', venue:'Arlington'},
+  {id:94,fromA:81,fromB:82, label:'M94',date:'6 Tem', venue:'Seattle'},
+  {id:95,fromA:86,fromB:88, label:'M95',date:'7 Tem', venue:'Atlanta'},
+  {id:96,fromA:85,fromB:87, label:'M96',date:'7 Tem', venue:'Vancouver'},
+];
+
+// QF: M97=W89 vs W90, M98=W93 vs W94, M99=W91 vs W92, M100=W95 vs W96
+const QF = [
+  {id:97,fromA:89,fromB:90, label:'M97',date:'9 Tem',  venue:'Foxborough'},
+  {id:98,fromA:93,fromB:94, label:'M98',date:'10 Tem', venue:'Inglewood'},
+  {id:99,fromA:91,fromB:92, label:'M99',date:'11 Tem', venue:'Miami Gardens'},
+  {id:100,fromA:95,fromB:96,label:'M100',date:'11 Tem',venue:'Kansas City'},
+];
+
+// SF: M101=W97 vs W98, M102=W99 vs W100
+const SF = [
+  {id:101,fromA:97, fromB:98,  label:'M101',date:'14 Tem',venue:'Arlington'},
+  {id:102,fromA:99, fromB:100, label:'M102',date:'15 Tem',venue:'Atlanta'},
+];
+
+// Final: M104=W101 vs W102; 3rd place: M103=L101 vs L102
+const FINALS = {
+  finalId:104,  thirdId:103,
+  final:{id:104,fromA:101,fromB:102,date:'19 Tem',venue:'MetLife Stadium, E.Rutherford'},
+  third:{id:103,fromA:101,fromB:102,date:'18 Tem',venue:'Miami Gardens'},
+};
+
+// =========================================================
+// STATE
+// =========================================================
+let groupOrder = {};
+let selectedThirds = [];   // [{group, team}, ...] max 8
+let winners = {};           // matchId -> team
+let losers  = {};           // matchId -> team (SF losers for 3rd place)
+
+function initGroupOrder(){
+  Object.keys(GROUPS_DATA).forEach(g=>{
+    if(!groupOrder[g]) groupOrder[g]=[...GROUPS_DATA[g]];
+  });
+}
+
+// =========================================================
+// RESOLVE SLOT
+// =========================================================
+function resolve(slot){
+  if(slot.startsWith('1')) return groupOrder[slot[1]][0] || null;
+  if(slot.startsWith('2')) return groupOrder[slot[1]][1] || null;
+  if(slot.startsWith('3rd-')){
+    const n = parseInt(slot.split('-')[1])-1;
+    return (selectedThirds[n]||null) && selectedThirds[n].team;
+  }
+  return null;
+}
+
+function getTeams(matchId){
+  // R32
+  const r = R32_FIXED.find(m=>m.id===matchId);
+  if(r) return {teamA:resolve(r.slotA), teamB:resolve(r.slotB)};
+  // R16
+  const r16 = R16.find(m=>m.id===matchId);
+  if(r16) return {teamA:winners[r16.fromA]||null, teamB:winners[r16.fromB]||null};
+  // QF
+  const qf = QF.find(m=>m.id===matchId);
+  if(qf) return {teamA:winners[qf.fromA]||null, teamB:winners[qf.fromB]||null};
+  // SF
+  const sf = SF.find(m=>m.id===matchId);
+  if(sf) return {teamA:winners[sf.fromA]||null, teamB:winners[sf.fromB]||null};
+  // Final
+  if(matchId===FINALS.finalId) return {teamA:winners[101]||null, teamB:winners[102]||null};
+  // 3rd place
+  if(matchId===FINALS.thirdId) return {teamA:losers[101]||null,  teamB:losers[102]||null};
+  return {teamA:null,teamB:null};
+}
+
+function pickWinner(matchId, side){
+  const {teamA,teamB} = getTeams(matchId);
+  const winner = side==='A' ? teamA : teamB;
+  const loser  = side==='A' ? teamB : teamA;
+  if(!winner) return;
+  winners[matchId] = winner;
+  // For SF, track losers for 3rd place match
+  if(matchId===101||matchId===102) losers[matchId] = loser;
+  clearDownstream(matchId);
+  renderBracket();
+}
+
+function clearDownstream(matchId){
+  [...R16,...QF,...SF].forEach(m=>{
+    if(m.fromA===matchId||m.fromB===matchId){
+      delete winners[m.id]; delete losers[m.id]; clearDownstream(m.id);
+    }
+  });
+  if(FINALS.final.fromA===matchId||FINALS.final.fromB===matchId){
+    delete winners[FINALS.finalId]; delete winners[FINALS.thirdId];
+  }
+}
+
+function resetBracket(){ winners={}; losers={}; renderBracket(); }
+
+// =========================================================
+// GROUPS RENDER
+// =========================================================
+function renderGroups(){
+  const grid = document.getElementById('groupsGrid');
+  grid.innerHTML='';
+  Object.keys(GROUPS_DATA).forEach(letter=>{
+    const teams = groupOrder[letter];
+    const card = document.createElement('div');
+    card.className='group-card';
+    card.innerHTML=`
+      <div class="group-header">
+        <div class="group-letter">${letter}</div>
+        <div class="group-title-text">Grup ${letter}</div>
+      </div>
+      <div class="team-list" id="list-${letter}">
+        ${teams.map((t,i)=>`
+          <div class="team-row" draggable="true" data-group="${letter}" data-idx="${i}">
+            <div class="pos-badge pos-${i+1}">${i+1}</div>
+            <span class="flag">${t.flag}</span>
+            <span class="team-name">${t.name}</span>
+            <span class="drag-handle">⠿</span>
+          </div>`).join('')}
+      </div>
+      <div class="advance-bar"></div>
+      <div class="third-note">3. sıra → en iyi 8 havuzu</div>`;
+    grid.appendChild(card);
+    enableDrag(letter);
+  });
+}
+
+function enableDrag(letter){
+  const list = document.getElementById(`list-${letter}`);
+  let drag=null;
+  list.querySelectorAll('.team-row').forEach(row=>{
+    row.addEventListener('dragstart',e=>{drag=row;row.classList.add('dragging');e.dataTransfer.effectAllowed='move';});
+    row.addEventListener('dragend',()=>{
+      row.classList.remove('dragging');
+      list.querySelectorAll('.team-row').forEach(r=>r.classList.remove('drag-over'));
+      const newOrder=[...list.querySelectorAll('.team-row')].map(r=>groupOrder[letter][+r.dataset.idx]);
+      groupOrder[letter]=newOrder;
+      renderGroups();
+    });
+    row.addEventListener('dragover',e=>{e.preventDefault();if(row!==drag){list.querySelectorAll('.team-row').forEach(r=>r.classList.remove('drag-over'));row.classList.add('drag-over');}});
+    row.addEventListener('drop',e=>{
+      e.preventDefault(); if(row===drag)return;
+      const all=[...list.querySelectorAll('.team-row')];
+      const from=all.indexOf(drag),to=all.indexOf(row);
+      const no=[...groupOrder[letter]];const[m]=no.splice(from,1);no.splice(to,0,m);groupOrder[letter]=no;
+    });
+  });
+}
+
+function resetGroups(){groupOrder={};initGroupOrder();renderGroups();}
+function goToThirds(){showPage('thirds');renderThirds();}
+
+// =========================================================
+// THIRDS
+// =========================================================
+function renderThirds(){
+  const pool = document.getElementById('thirdsPool');
+  const all = Object.keys(groupOrder).map(g=>({group:g,team:groupOrder[g][2]}));
+  pool.innerHTML = all.map(t=>{
+    const sel = selectedThirds.some(s=>s.group===t.group);
+    return `<div class="third-card ${sel?'selected':''}" onclick="toggleThird('${t.group}')">
+      <span style="color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-weight:700;min-width:22px;">G${t.group}</span>
+      <span class="flag">${t.team.flag}</span>
+      <span style="font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:600;flex:1;">${t.team.name}</span>
+      <span>${sel?'✅':''}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('thirdsCountNum').textContent=selectedThirds.length;
+  const ol = document.getElementById('thirdsOrderList');
+  ol.innerHTML=Array(8).fill(0).map((_,i)=>{
+    const t=selectedThirds[i];
+    return `<div class="thirds-slot" style="${t?'':'opacity:0.5'}">
+      <span class="slot-num">${i+1}.</span>
+      ${t?`<span class="flag" style="font-size:13px;">${t.team.flag}</span><span style="font-family:'Barlow Condensed',sans-serif;font-size:12px;">${t.team.name}</span>`:'<span style="color:var(--muted);font-style:italic;font-family:Barlow Condensed,sans-serif;font-size:12px;">— boş —</span>'}
+    </div>`;
+  }).join('');
+}
+
+function toggleThird(group){
+  const team=groupOrder[group][2];
+  const idx=selectedThirds.findIndex(s=>s.group===group);
+  if(idx>=0) selectedThirds.splice(idx,1);
+  else{
+    if(selectedThirds.length>=8){alert('En fazla 8 takım seçebilirsin!');return;}
+    selectedThirds.push({group,team});
+  }
+  renderThirds();
+}
+
+// =========================================================
+// BRACKET RENDER
+// =========================================================
+function renderBracket(){
+  renderGrid('r32Grid', R32_FIXED, 4);
+  renderGrid('r16Grid', R16, 4);
+  renderGrid('qfGrid',  QF,  4);
+  renderGrid('sfGrid',  SF,  2);
+  renderFinal();
+  updateChampion();
+}
+
+function renderGrid(containerId, matches, cols){
+  const g = document.getElementById(containerId);
+  if(!g) return;
+  g.style.gridTemplateColumns = `repeat(${Math.min(cols,matches.length)},1fr)`;
+  g.innerHTML = matches.map(m=>{
+    const {teamA,teamB}=getTeams(m.id);
+    const w=winners[m.id];
+    return `<div class="b-match">
+      <div class="b-match-label"><span>${m.label}</span><span>${m.date} · ${m.venue}</span></div>
+      ${tSlot(m.id,'A',teamA,w)}
+      ${tSlot(m.id,'B',teamB,w)}
+    </div>`;
+  }).join('');
+}
+
+function tSlot(id,side,team,winner){
+  if(!team) return `<div class="b-team tbd">— Bekleniyor —</div>`;
+  const isW = winner && winner.name===team.name;
+  return `<div class="b-team ${isW?'winner':''}" onclick="pickWinner(${id},'${side}')">
+    <span class="flag">${team.flag}</span>${team.name}${isW?' ✓':''}
+  </div>`;
+}
+
+function renderFinal(){
+  const wrap=document.getElementById('finalWrap');
+  if(!wrap) return;
+  const fm=FINALS.final, tm=FINALS.third;
+  const {teamA:fa,teamB:fb}=getTeams(fm.id);
+  const {teamA:ta,teamB:tb}=getTeams(tm.id);
+  const fw=winners[fm.id], tw=winners[tm.id];
+  wrap.innerHTML=`
+    <div class="final-block">
+      <div class="final-block-title" style="color:var(--gold);">🏆 FİNAL — M104 — ${fm.date} · ${fm.venue}</div>
+      <div class="b-match">
+        ${tSlot(fm.id,'A',fa,fw)}
+        ${tSlot(fm.id,'B',fb,fw)}
+      </div>
+    </div>
+    <div class="final-block">
+      <div class="final-block-title" style="color:var(--muted);">🥉 3.'lük — M103 — ${tm.date} · ${tm.venue}</div>
+      <div class="b-match">
+        ${tSlot(tm.id,'A',ta,tw)}
+        ${tSlot(tm.id,'B',tb,tw)}
+      </div>
+    </div>`;
+}
+
+function updateChampion(){
+  const w=winners[FINALS.finalId];
+  const box=document.getElementById('championBox');
+  const name=document.getElementById('championName');
+  if(w){box.style.display='block';name.textContent=w.flag+' '+w.name;}
+  else{box.style.display='none';}
+}
+
+function applyAndShowBracket(){
+  if(selectedThirds.length<8){
+    alert(`Lütfen tam 8 üçüncü takım seç! (Şu an: ${selectedThirds.length})`);
+    showPage('thirds');renderThirds();return;
+  }
+  winners={};losers={};
+  renderBracket();
+  showPage('bracket');
+}
+
+// =========================================================
+// PAGE SWITCH
+// =========================================================
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(name+'-page').classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{if(b.getAttribute('onclick').includes(`'${name}'`))b.classList.add('active');});
+  if(name==='thirds') renderThirds();
+  if(name==='bracket') renderBracket();
+}
+
+// INIT
+initGroupOrder();
+renderGroups();
+</script>
+</body>
+</html>
